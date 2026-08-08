@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaMind AI - Gamified Aquarist Assistant & Tank Realm</title>
+  <meta name="description" content="A cozy RPG & gamified AI assistant for fish tanks, terrariums, and aquascapes. Multimodal vision identification, water chemistry quests, and tank inventory." />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: {
+              50: '#fffef9',
+              100: '#fbf7ee',
+              200: '#f5ecd7',
+              300: '#eddcb5',
+              800: '#4a3f31',
+              900: '#2d251e',
+            },
+            cozy: {
+              green: '#76c893',
+              darkgreen: '#2d6a4f',
+              teal: '#52b788',
+              sky: '#a2d2ff',
+              coral: '#e76f51',
+              amber: '#f4a261',
+              purple: '#b5838d',
+            }
+          },
+          fontFamily: {
+            pixel: ['"Press Start 2P"', 'cursive'],
+            hand: ['"Patrick Hand"', 'cursive'],
+            cozy: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Quicksand"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Marked Markdown Parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+
+  <!-- React 18 & Babel CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --border-dark: #2d251e;
+      --shadow-pixel: 4px 4px 0px #2d251e;
+      --shadow-pixel-sm: 2px 2px 0px #2d251e;
+    }
+
+    body {
+      background-color: #d8ece8;
+      background-image: 
+        radial-gradient(#b2d8d0 2px, transparent 2px),
+        radial-gradient(#b2d8d0 2px, #d8ece8 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #2d251e;
+      font-family: 'Quicksand', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .rpg-card {
+      background: #fbf7ee;
+      border: 3.5px solid var(--border-dark);
+      border-radius: 20px;
+      box-shadow: var(--shadow-pixel);
+      position: relative;
+    }
+
+    .rpg-card-interactive {
+      background: #fbf7ee;
+      border: 3.5px solid var(--border-dark);
+      border-radius: 20px;
+      box-shadow: var(--shadow-pixel);
+      transition: all 0.15s ease-in-out;
+      cursor: pointer;
+    }
+
+    .rpg-card-interactive:hover {
+      transform: translateY(-3px);
+      box-shadow: 6px 6px 0px var(--border-dark);
+      background: #ffffff;
+    }
+
+    .btn-rpg {
+      background: #76c893;
+      color: #2d251e;
+      border: 3px solid var(--border-dark);
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      box-shadow: 0 4px 0px var(--border-dark);
+      transition: all 0.1s ease;
+      cursor: pointer;
+    }
+
+    .btn-rpg:hover {
+      background: #95d5b2;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0px var(--border-dark);
+    }
+
+    .btn-rpg-orange {
+      background: #f4a261;
+      color: #2d251e;
+      border: 3px solid var(--border-dark);
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      box-shadow: 0 4px 0px var(--border-dark);
+      cursor: pointer;
+    }
+    .btn-rpg-orange:hover { background: #fcbf49; }
+
+    .btn-rpg-blue {
+      background: #a2d2ff;
+      color: #2d251e;
+      border: 3px solid var(--border-dark);
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      box-shadow: 0 4px 0px var(--border-dark);
+      cursor: pointer;
+    }
+    .btn-rpg-blue:hover { background: #bde0fe; }
+
+    .btn-rpg-red {
+      background: #e76f51;
+      color: #ffffff;
+      border: 3px solid var(--border-dark);
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      box-shadow: 0 4px 0px var(--border-dark);
+      cursor: pointer;
+    }
+
+    .pixel-badge {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 9px;
+      padding: 3px 8px;
+      border: 2px solid var(--border-dark);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0px var(--border-dark);
+      text-transform: uppercase;
+    }
+
+    .rpg-input {
+      background: #ffffff;
+      border: 3px solid var(--border-dark);
+      border-radius: 14px;
+      color: #2d251e;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .rpg-input:focus {
+      outline: none;
+      border-color: #52b788;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06), 0 0 0 3px rgba(82, 183, 136, 0.3);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f5ecd7;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #76c893;
+      border: 2px solid var(--border-dark);
+      border-radius: 10px;
+    }
+
+    .prose-rpg {
+      color: #2d251e;
+      line-height: 1.6;
+    }
+    .prose-rpg h1, .prose-rpg h2, .prose-rpg h3, .prose-rpg h4 {
+      font-family: 'Fredoka', sans-serif;
+      color: #1b4332;
+      font-weight: 700;
+      margin-top: 0.8rem;
+      margin-bottom: 0.4rem;
+    }
+    .prose-rpg table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.85rem;
+      border: 2.5px solid var(--border-dark);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .prose-rpg th, .prose-rpg td {
+      border: 1px solid #d8cbaf;
+      padding: 6px 10px;
+    }
+    .prose-rpg th {
+      background: #e9dbbd;
+      color: #2d251e;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    @keyframes cozyBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .cozy-bounce {
+      animation: cozyBounce 2s infinite ease-in-out;
+    }
+
+    /* ============================================
+       DARK MODE
+       Placeholder palette — swap the hex values below
+       once the real palette is provided.
+       ============================================ */
+    body.dark-mode {
+      --border-dark: #f2e9d8;
+      --shadow-pixel: 4px 4px 0px #000000;
+      --shadow-pixel-sm: 2px 2px 0px #000000;
+      background-color: #0d1815;
+      background-image:
+        radial-gradient(#172622 2px, transparent 2px),
+        radial-gradient(#172622 2px, #0d1815 2px);
+      color: #f2ede0;
+    }
+    body.dark-mode .rpg-card,
+    body.dark-mode .rpg-card-interactive { background: #1c2b26; border-color: #f2e9d8; }
+    body.dark-mode .rpg-card-interactive:hover { background: #223530; box-shadow: 6px 6px 0px #000000; }
+    body.dark-mode .btn-rpg,
+    body.dark-mode .btn-rpg-orange,
+    body.dark-mode .btn-rpg-blue { color: #16221e; border-color: #f2e9d8; box-shadow: 0 4px 0px #000000; }
+    body.dark-mode .btn-rpg:hover,
+    body.dark-mode .btn-rpg-orange:hover,
+    body.dark-mode .btn-rpg-blue:hover { box-shadow: 0 5px 0px #000000; }
+    body.dark-mode .btn-rpg-red { border-color: #f2e9d8; box-shadow: 0 4px 0px #000000; }
+    body.dark-mode .pixel-badge { border-color: #f2e9d8; box-shadow: 2px 2px 0px #000000; }
+    body.dark-mode .rpg-input { background: #24352f; border-color: #f2e9d8; color: #f2ede0; }
+    body.dark-mode .rpg-input::placeholder { color: #7d9089; }
+    body.dark-mode .rpg-input:focus { border-color: #52b788; }
+    body.dark-mode ::-webkit-scrollbar-track { background: #172622; }
+    body.dark-mode ::-webkit-scrollbar-thumb { background: #52b788; border-color: #f2e9d8; }
+    body.dark-mode .prose-rpg { color: #f2ede0; }
+    body.dark-mode .prose-rpg h1, body.dark-mode .prose-rpg h2,
+    body.dark-mode .prose-rpg h3, body.dark-mode .prose-rpg h4 { color: #9be8b5; }
+    body.dark-mode .prose-rpg th { background: #24352f; color: #f2ede0; }
+    body.dark-mode .prose-rpg td { border-color: #33473f; }
+
+    /* Remap the hardcoded Tailwind arbitrary-value colors used throughout the JSX */
+    body.dark-mode .bg-\[\#fbf7ee\] { background-color: #1c2b26 !important; }
+    body.dark-mode .bg-\[\#fffef9\] { background-color: #172420 !important; }
+    body.dark-mode .bg-\[\#f5ecd7\] { background-color: #24352f !important; }
+    body.dark-mode .bg-\[\#eddcb5\] { background-color: #2c3f38 !important; }
+    body.dark-mode .bg-\[\#ffffff\] { background-color: #223530 !important; }
+    body.dark-mode .bg-\[\#2d251e\] { background-color: #52b788 !important; }
+    body.dark-mode .border-\[\#2d251e\] { border-color: #f2e9d8 !important; }
+    body.dark-mode .text-\[\#1b4332\] { color: #9be8b5 !important; }
+    body.dark-mode .text-\[\#2d251e\] { color: #f2ede0 !important; }
+    body.dark-mode .text-\[\#2d6a4f\] { color: #6fd6a0 !important; }
+    body.dark-mode .text-\[\#6c584c\] { color: #a9bdb6 !important; }
+    body.dark-mode .text-\[\#b5838d\] { color: #e3b8c2 !important; }
+    body.dark-mode .text-\[\#fbf7ee\] { color: #0d1815 !important; }
+
+    /* Tutorial / Help overlay */
+    .tutorial-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(13, 24, 21, 0.72);
+      backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .tutorial-dot { width: 8px; height: 8px; border-radius: 999px; background: #d8cbaf; border: 1.5px solid #2d251e; }
+    .tutorial-dot.active { background: #76c893; }
+    body.dark-mode .tutorial-dot { background: #33473f; border-color: #f2e9d8; }
+    body.dark-mode .tutorial-dot.active { background: #52b788; }
+  </style>
+	  <script>
+		  window.AQUAMIND_API_BASE_URL = 'https://mariana-azuk.onrender.com';
+	  </script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const playChime = () => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } catch(e) {}
+    };
+
+    const SPECIES_DATABASE = [
+      { id: "neon-tetra", name: "Neon Tetra", scientificName: "Paracheirodon innesi", type: "Fish", category: "Freshwater", rarity: "Common 🟢", minTankSize: 10, tempRange: "72 - 78 °F", phRange: "6.0 - 7.0", temperament: "Peaceful / Schooling", diet: "Omnivore", careLevel: "Easy", description: "Iconic blue & red shimmering schooling fish. Keeps your tank vibe lively!", icon: "🐟" },
+      { id: "discus", name: "Discus Fish", scientificName: "Symphysodon spp.", type: "Fish", category: "Freshwater", rarity: "Legendary 🌟", minTankSize: 55, tempRange: "82 - 88 °F", phRange: "6.0 - 6.8", temperament: "Majestic Cichlid", diet: "High Protein", careLevel: "Advanced", description: "The Royal King of Aquariums. Majestic disc-shaped swimmer.", icon: "👑" },
+      { id: "betta", name: "Betta (Siamese Fighter)", scientificName: "Betta splendens", type: "Fish", category: "Freshwater", rarity: "Rare 🔵", minTankSize: 5, tempRange: "78 - 82 °F", phRange: "6.5 - 7.5", temperament: "Solitary / Proud", diet: "Carnivore", careLevel: "Easy", description: "Flowing colorful fins & curious personality. Loves warm calm waters.", icon: "🐠" },
+      { id: "german-blue-ram", name: "German Blue Ram", scientificName: "Mikrogeophagus ramirezi", type: "Fish", category: "Freshwater", rarity: "Epic 🟣", minTankSize: 20, tempRange: "78 - 85 °F", phRange: "5.5 - 7.0", temperament: "Peaceful Dwarf", diet: "Omnivore", careLevel: "Moderate", description: "Iridescent electric blue dwarf cichlid with cute yellow crown.", icon: "✨" },
+      { id: "corydoras-panda", name: "Panda Corydoras", scientificName: "Corydoras panda", type: "Fish", category: "Freshwater", rarity: "Common 🟢", minTankSize: 15, tempRange: "68 - 77 °F", phRange: "6.0 - 7.4", temperament: "Bottom Sweeper", diet: "Sinking Pellets", careLevel: "Easy", description: "Adorable bottom dweller with eye patches like a tiny panda bear.", icon: "🐼" },
+      { id: "cherry-shrimp", name: "Red Cherry Shrimp", scientificName: "Neocaridina davidi", type: "Invertebrate", category: "Freshwater", rarity: "Common 🟢", minTankSize: 3, tempRange: "65 - 78 °F", phRange: "6.5 - 8.0", temperament: "Algae Cleanup", diet: "Biofilm / Algae", careLevel: "Easy", description: "Bright red dwarf shrimp. Prolific breeder & excellent tank cleaner.", icon: "🦐" },
+      { id: "nerite-snail", name: "Tiger Nerite Snail", scientificName: "Vittina waigiensis", type: "Invertebrate", category: "Freshwater", rarity: "Common 🟢", minTankSize: 5, tempRange: "72 - 78 °F", phRange: "7.0 - 8.2", temperament: "Peaceful", diet: "Algae", careLevel: "Easy", description: "Unrivaled glass-scrubbing snail with tiger striped shell pattern.", icon: "🐌" },
+      { id: "anubias-nana", name: "Anubias Nana Petite", scientificName: "Anubias barteri var. nana", type: "Plant", category: "Freshwater", rarity: "Uncommon 🟢", lightReq: "Low", co2Req: "Optional", placement: "Wood / Rock", growthRate: "Slow", careLevel: "Very Easy", description: "Indestructible dark green plant. Glue to driftwood; never bury rhizome!", icon: "🌱" },
+      { id: "rotala-rotundifolia", name: "Rotala Rotundifolia Red", scientificName: "Rotala rotundifolia", type: "Plant", category: "Freshwater", rarity: "Rare 🔵", lightReq: "High", co2Req: "Recommended", placement: "Background", growthRate: "Fast", careLevel: "Moderate", description: "Stunning aquascape stem plant that turns pinkish-red under bright light.", icon: "🌿" },
+      { id: "clownfish", name: "Ocellaris Clownfish", scientificName: "Amphiprion ocellaris", type: "Fish", category: "Saltwater / Reef", rarity: "Epic 🟣", minTankSize: 20, tempRange: "75 - 80 °F", phRange: "8.1 - 8.4", temperament: "Playful Pair", diet: "Omnivore", careLevel: "Easy", description: "Bright orange reef swimmer with white stripes. Loves hosting in anemones.", icon: "🐡" },
+      { id: "zoanthid-coral", name: "Zoanthid Polyps", scientificName: "Zoantharia", type: "Coral", category: "Saltwater / Reef", rarity: "Rare 🔵", lightReq: "Medium", careLevel: "Easy", description: "Fluorescent neon button polyps that pop under actinic reef lighting.", icon: "🪸" }
+    ];
+
+    // Point this at your deployed backend (e.g. https://aquamind-backend.onrender.com).
+    // Leave as-is for local testing against a backend running on localhost:3000.
+    const API_BASE_URL = window.AQUAMIND_API_BASE_URL || 'http://localhost:3000';
+
+    // API CLIENT HELPER — talks to the real AquaMind backend (auth, data sync, AI proxy).
+    const api = {
+      async register(username, password, displayName, avatar) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, displayName, avatar })
+          });
+          const data = await res.json();
+          if (!res.ok) return { success: false, error: data.error || 'Registration failed.' };
+          return { success: true, user: data.user, token: data.token };
+        } catch (err) {
+          return { success: false, error: `Could not reach the backend (${err.message}).` };
+        }
+      },
+      async login(username, password) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json();
+          if (!res.ok) return { success: false, error: data.error || 'Invalid credentials.' };
+          return { success: true, user: data.user, token: data.token };
+        } catch (err) {
+          return { success: false, error: `Could not reach the backend (${err.message}).` };
+        }
+      },
+      async me(token) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) return { success: false, error: data.error || 'Session expired.' };
+          return { success: true, user: data.user, tanks: data.tanks, chats: data.chats };
+        } catch (err) {
+          return { success: false, error: `Could not reach the backend (${err.message}).` };
+        }
+      },
+      async syncUserData(token, payload) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/user/sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) return { success: false, error: data.error || 'Sync failed.' };
+          return { success: true };
+        } catch (err) {
+          return { success: false, error: `Could not reach the backend (${err.message}).` };
+        }
+      }
+    };
+
+    async function generateAIResponse(promptText, attachments, tankContext, authToken, chatHistory) {
+      if (!authToken) {
+        return `### 🔐 Sign In Needed\n\nThe Quest Assistant now runs through AquaMind's backend, which keeps the AI key safe on the server. Please **sign in or create an account** (top right) to chat.`;
+      }
+
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+          body: JSON.stringify({
+            promptText,
+            attachments: attachments.map(a => ({ type: a.type, base64: a.base64, mimeType: a.mimeType })),
+            tankContext,
+            chatHistory: (chatHistory || []).slice(-10).map(m => ({ sender: m.sender, text: m.text }))
+          })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          return `### ⚠️ AI Request Failed\n\n${data?.error || `Request failed (HTTP ${resp.status}).`}`;
+        }
+
+        return data.text || `### ⚠️ Empty Response\n\nThe model didn't return any text. Try rephrasing.`;
+      } catch (err) {
+        return `### ⚠️ Connection Error\n\nCouldn't reach the AquaMind backend: ${err.message}. Is the backend running and is API_BASE_URL set correctly?`;
+      }
+    }
+
+    function ParameterChart({ history }) {
+      const data = [...(history || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+      if (data.length === 0) return <div className="text-xs text-amber-900/60 p-4 text-center font-semibold">No parameter logs recorded yet.</div>;
+
+      const phs = data.map(d => d.ph || 7.0);
+      const minPh = Math.min(...phs);
+      const maxPh = Math.max(...phs);
+      const range = (maxPh - minPh) || 1;
+
+      const width = 500;
+      const height = 130;
+      const padding = 25;
+
+      const points = data.map((d, i) => {
+        const x = padding + (i / (data.length - 1 || 1)) * (width - padding * 2);
+        const y = height - padding - (((d.ph || 7) - minPh) / range) * (height - padding * 2);
+        return { x, y, ph: d.ph, date: d.date };
+      });
+
+      const polyline = points.map(p => `${p.x},${p.y}`).join(' ');
+
+      return (
+        <div className="p-3 rounded-2xl bg-amber-50/80 border-2 border-amber-900/40 shadow-sm">
+          <div className="text-xs font-bold text-amber-900 mb-2 flex items-center justify-between font-heading">
+            <span>🧪 pH History Trend</span>
+            <span className="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded-full border border-amber-800 font-pixel">Latest: {phs[phs.length - 1]}</span>
+          </div>
+          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
+            <polyline fill="none" stroke="#2d6a4f" strokeWidth="3" strokeLinecap="round" points={polyline} />
+            {points.map((p, i) => (
+              <g key={i}>
+                <circle cx={p.x} cy={p.y} r="5" fill="#76c893" stroke="#2d251e" strokeWidth="2" />
+                <text x={p.x} y={p.y - 8} textAnchor="middle" fill="#2d251e" fontSize="10" fontWeight="bold">{p.ph}</text>
+                <text x={p.x} y={height - 5} textAnchor="middle" fill="#6c584c" fontSize="9">{p.date.slice(5)}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      );
+    }
+
+    function App() {
+      const [tab, setTab] = useState('chat');
+      const [currentUser, setCurrentUser] = useState(null);
+
+      const [tanks, setTanks] = useState([]);
+      const [selectedTankId, setSelectedTankId] = useState('');
+      const [chats, setChats] = useState([]);
+      const [currentChatId, setCurrentChatId] = useState('');
+
+      const [inputText, setInputText] = useState('');
+      const [attachments, setAttachments] = useState([]);
+      const [isLoading, setIsLoading] = useState(false);
+
+      // Auth Modal States
+      const [showAuthModal, setShowAuthModal] = useState(false);
+      const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+      const [authUsername, setAuthUsername] = useState('');
+      const [authPassword, setAuthPassword] = useState('');
+      const [authDisplayName, setAuthDisplayName] = useState('');
+      const [authAvatar, setAuthAvatar] = useState('🌿');
+      const [authError, setAuthError] = useState('');
+
+      // Realm & Stock Modals
+      const [showAddTankModal, setShowAddTankModal] = useState(false);
+      const [showStockModal, setShowStockModal] = useState(false);
+      const [stockToEdit, setStockToEdit] = useState(null);
+      const [showAddLogModal, setShowAddLogModal] = useState(false);
+
+      const [newTankName, setNewTankName] = useState('');
+      const [newTankType, setNewTankType] = useState('Freshwater Aquascape');
+      const [newTankVol, setNewTankVol] = useState(20);
+
+      const [stockName, setStockName] = useState('');
+      const [stockQty, setStockQty] = useState(1);
+      const [stockCat, setStockCat] = useState('Fish');
+      const [stockNotes, setStockNotes] = useState('');
+
+      const [logPh, setLogPh] = useState(7.0);
+      const [logTemp, setLogTemp] = useState(77);
+
+      // DARK MODE
+      const [darkMode, setDarkMode] = useState(() => {
+        try { return localStorage.getItem('aquamind_dark_mode') === 'true'; }
+        catch(e) { return false; }
+      });
+
+      // AUTH SESSION TOKEN (JWT from the backend, persisted so users stay signed in)
+      const [authToken, setAuthToken] = useState(() => {
+        try { return localStorage.getItem('aquamind_auth_token') || ''; }
+        catch(e) { return ''; }
+      });
+
+      useEffect(() => {
+        document.body.classList.toggle('dark-mode', darkMode);
+        try { localStorage.setItem('aquamind_dark_mode', darkMode); } catch(e) {}
+      }, [darkMode]);
+
+      // TUTORIAL / HELP
+      const [showTutorial, setShowTutorial] = useState(false);
+      const [tutorialStep, setTutorialStep] = useState(0);
+      const [showHelpModal, setShowHelpModal] = useState(false);
+
+      const TUTORIAL_STEPS = [
+        {
+          emoji: '🌿',
+          title: 'Welcome to AquaMind AI!',
+          body: "This is your cozy companion app for fish tanks, terrariums, and aquascapes. Let's take a quick 30-second look around — you can skip this anytime."
+        },
+        {
+          emoji: '📜',
+          title: 'Quest Assistant',
+          body: 'This is your AI chat helper. Ask it questions about your tank, water chemistry, or livestock, and it will help you out.'
+        },
+        {
+          emoji: '🏰',
+          title: 'My Realms',
+          body: 'Each "Realm" is one of your tanks or terrariums. Create a Realm, then add fish, plants, and other inhabitants to its inventory.'
+        },
+        {
+          emoji: '🧪',
+          title: 'Logging Water Parameters',
+          body: 'Inside a Realm, you can log water chemistry readings (pH, temperature, ammonia, nitrate) over time to track your tank\'s health.'
+        },
+        {
+          emoji: '🔐',
+          title: 'Sign In for Real AI',
+          body: 'The Quest Assistant needs you to be signed in to chat — your account keeps your AI usage tied to you and your Realms saved securely on the server.'
+        },
+        {
+          emoji: '👑',
+          title: 'Your Account',
+          body: 'Sign in or create an account to save your Realms and chat history. You can manage your account anytime from the top of the screen.'
+        },
+        {
+          emoji: '❓',
+          title: 'Need Help Later?',
+          body: 'Click the Help button in the header anytime to replay this tutorial or find quick tips. Enjoy AquaMind AI!'
+        }
+      ];
+
+      useEffect(() => {
+        try {
+          const seen = localStorage.getItem('aquamind_tutorial_seen');
+          if (!seen) {
+            setShowTutorial(true);
+          }
+        } catch(e) {}
+      }, []);
+
+      const closeTutorial = () => {
+        setShowTutorial(false);
+        setTutorialStep(0);
+        try { localStorage.setItem('aquamind_tutorial_seen', 'true'); } catch(e) {}
+      };
+
+      const startTutorial = () => {
+        setShowHelpModal(false);
+        setTutorialStep(0);
+        setShowTutorial(true);
+      };
+
+      const chatEndRef = useRef(null);
+      const fileInputRef = useRef(null);
+
+      // RESTORE SESSION ON MOUNT (if a token was saved from a previous visit)
+      useEffect(() => {
+        if (!authToken) return;
+        api.me(authToken).then(res => {
+          if (res.success) {
+            setCurrentUser(res.user);
+            setTanks(res.tanks || []);
+            setChats(res.chats || []);
+            if (res.tanks?.length > 0) setSelectedTankId(res.tanks[0].id);
+            if (res.chats?.length > 0) setCurrentChatId(res.chats[0].id);
+          } else {
+            // token expired/invalid — clear it
+            setAuthToken('');
+            try { localStorage.removeItem('aquamind_auth_token'); } catch(e) {}
+          }
+        });
+      }, []);
+
+      useEffect(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, [chats, isLoading]);
+
+      const currentTank = tanks.find(t => t.id === selectedTankId) || tanks[0];
+      const currentChat = chats.find(c => c.id === currentChatId) || chats[0];
+
+      // --- USER AUTH HANDLERS ---
+      const handleAuthSubmit = async (e) => {
+        e.preventDefault();
+        setAuthError('');
+        playChime();
+
+        const res = authMode === 'login'
+          ? await api.login(authUsername, authPassword)
+          : await api.register(authUsername, authPassword, authDisplayName, authAvatar);
+
+        if (!res.success) {
+          setAuthError(res.error || (authMode === 'login' ? 'Invalid credentials' : 'Registration failed'));
+          return;
+        }
+
+        setAuthToken(res.token);
+        try { localStorage.setItem('aquamind_auth_token', res.token); } catch(e) {}
+        setCurrentUser(res.user);
+
+        // fetch this account's saved Realms + chat history
+        const meRes = await api.me(res.token);
+        if (meRes.success) {
+          setTanks(meRes.tanks || []);
+          setChats(meRes.chats || []);
+          if (meRes.tanks?.length > 0) setSelectedTankId(meRes.tanks[0].id);
+          if (meRes.chats?.length > 0) setCurrentChatId(meRes.chats[0].id);
+        }
+
+        setShowAuthModal(false);
+        if (window.confetti) window.confetti();
+      };
+
+      const handleLogout = () => {
+        playChime();
+        setCurrentUser(null);
+        setAuthToken('');
+        try { localStorage.removeItem('aquamind_auth_token'); } catch(e) {}
+        setTanks([]);
+        setChats([]);
+        setShowAuthModal(false);
+      };
+
+      // AUTO SYNC USER DATA TO BACKEND DATABASE
+      const syncStateToUserDatabase = (newTanks, newChats, expAdd = 0) => {
+        if (!currentUser || !authToken) return;
+        if (expAdd) {
+          const newExp = (currentUser.exp || 0) + expAdd;
+          const newLevel = Math.floor(newExp / 500) + 1;
+          setCurrentUser(u => u ? { ...u, exp: newExp, level: newLevel } : u);
+        }
+        api.syncUserData(authToken, { tanks: newTanks, chats: newChats });
+      };
+
+      // --- REALM & STOCK HANDLERS ---
+      const handleDeleteRealm = (realmId) => {
+        playChime();
+        const tankObj = tanks.find(t => t.id === realmId);
+        if (confirm(`Are you sure you want to delete '${tankObj?.name || 'realm'}'?`)) {
+          const updated = tanks.filter(t => t.id !== realmId);
+          setTanks(updated);
+          if (updated.length > 0) setSelectedTankId(updated[0].id);
+          else setSelectedTankId('');
+          syncStateToUserDatabase(updated, chats);
+        }
+      };
+
+      const openAddStockModal = () => {
+        playChime();
+        setStockToEdit(null);
+        setStockName('');
+        setStockQty(1);
+        setStockCat('Fish');
+        setStockNotes('');
+        setShowStockModal(true);
+      };
+
+      const openEditStockModal = (item) => {
+        playChime();
+        setStockToEdit(item);
+        setStockName(item.name);
+        setStockQty(item.quantity);
+        setStockCat(item.category || 'Fish');
+        setStockNotes(item.notes || '');
+        setShowStockModal(true);
+      };
+
+      const handleDeleteStockItem = (itemId) => {
+        playChime();
+        if (!currentTank) return;
+        const updatedTanks = tanks.map(t => {
+          if (t.id === currentTank.id) {
+            return {
+              ...t,
+              stock: (t.stock || []).filter(item => item.id !== itemId)
+            };
+          }
+          return t;
+        });
+        setTanks(updatedTanks);
+        syncStateToUserDatabase(updatedTanks, chats);
+      };
+
+      const handleSaveStockModal = (e) => {
+        e.preventDefault();
+        if (!stockName.trim() || !currentTank) return;
+        playChime();
+
+        const matched = SPECIES_DATABASE.find(s => s.name.toLowerCase() === stockName.toLowerCase());
+        const categoryIcon = matched ? matched.icon : (stockCat === 'Plant' ? '🌿' : stockCat === 'Coral' ? '🪸' : stockCat === 'Invertebrate' ? '🦐' : '🐟');
+
+        let updatedTanks = [];
+        if (stockToEdit) {
+          updatedTanks = tanks.map(t => {
+            if (t.id === currentTank.id) {
+              const updatedStock = (t.stock || []).map(item => {
+                if (item.id === stockToEdit.id) {
+                  return {
+                    ...item,
+                    name: stockName.trim(),
+                    quantity: Number(stockQty) || 1,
+                    category: stockCat,
+                    icon: categoryIcon,
+                    notes: stockNotes
+                  };
+                }
+                return item;
+              });
+              return { ...t, stock: updatedStock };
+            }
+            return t;
+          });
+        } else {
+          const newItem = {
+            id: 'stock-' + Date.now(),
+            name: stockName.trim(),
+            quantity: Number(stockQty) || 1,
+            category: stockCat,
+            icon: categoryIcon,
+            notes: stockNotes
+          };
+          updatedTanks = tanks.map(t => {
+            if (t.id === currentTank.id) {
+              return { ...t, stock: [...(t.stock || []), newItem] };
+            }
+            return t;
+          });
+        }
+
+        setTanks(updatedTanks);
+        syncStateToUserDatabase(updatedTanks, chats);
+        setShowStockModal(false);
+        setStockToEdit(null);
+      };
+
+      const handleFileChange = (e) => {
+        playChime();
+        const files = Array.from(e.target.files || []);
+        files.forEach(file => {
+          const isVideo = file.type.startsWith('video/');
+          const isImage = file.type.startsWith('image/');
+          if (!isImage && !isVideo) return;
+
+          const previewUrl = URL.createObjectURL(file);
+          const attId = 'att-' + Date.now() + Math.random();
+
+          setAttachments(prev => [
+            ...prev,
+            { id: attId, name: file.name, type: isVideo ? 'video' : 'image', previewUrl, base64: null, mimeType: file.type }
+          ]);
+
+          // Images are also read as base64 so they can be sent to the Gemini vision API for real identification.
+          if (isImage) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const base64 = String(reader.result).split(',')[1] || null;
+              setAttachments(prev => prev.map(a => a.id === attId ? { ...a, base64 } : a));
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      };
+
+      const handleSendMessage = async (customPrompt = null) => {
+        playChime();
+        const text = customPrompt || inputText;
+        if (!text.trim() && attachments.length === 0) return;
+        if (isLoading) return;
+
+        const userMsg = {
+          id: 'msg-' + Date.now(),
+          sender: 'user',
+          text: text.trim(),
+          attachments: [...attachments],
+          tankName: currentTank ? currentTank.name : null,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        const sentAtts = [...attachments];
+        setInputText('');
+        setAttachments([]);
+        setIsLoading(true);
+
+        const updatedChats = chats.map(c => {
+          if (c.id === (currentChat ? currentChat.id : 'quest-1')) {
+            return { ...c, messages: [...c.messages, userMsg] };
+          }
+          return c;
+        });
+
+        setChats(updatedChats);
+
+        // Call AI Engine
+        const aiText = await generateAIResponse(text, sentAtts, currentTank, authToken, currentChat ? currentChat.messages : []);
+        const aiMsg = {
+          id: 'msg-' + (Date.now() + 1),
+          sender: 'ai',
+          text: aiText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        const finalChats = updatedChats.map(c => {
+          if (c.id === (currentChat ? currentChat.id : 'quest-1')) {
+            return { ...c, messages: [...c.messages, aiMsg] };
+          }
+          return c;
+        });
+
+        setChats(finalChats);
+        setIsLoading(false);
+        syncStateToUserDatabase(tanks, finalChats, 50);
+      };
+
+      const createNewChatSession = () => {
+        playChime();
+        const newSession = {
+          id: 'quest-' + Date.now(),
+          title: '📜 Quest: New Exploration',
+          messages: [
+            {
+              id: 'm-' + Date.now(),
+              sender: 'ai',
+              text: "Greetings Keeper! Upload photos/videos of your water species or ask any care question.",
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }
+          ]
+        };
+        const updated = [newSession, ...chats];
+        setChats(updated);
+        setCurrentChatId(newSession.id);
+        syncStateToUserDatabase(tanks, updated);
+      };
+
+      const handleAddTank = (e) => {
+        e.preventDefault();
+        if (!newTankName.trim()) return;
+        playChime();
+        const newTank = {
+          id: 'realm-' + Date.now(),
+          name: newTankName,
+          type: newTankType,
+          volumeGallons: Number(newTankVol) || 20,
+          dimensions: '24" x 12" x 16"',
+          setupDate: new Date().toISOString().split('T')[0],
+          description: 'Newly founded aquatic realm.',
+          image: 'https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=800&auto=format&fit=crop&q=80',
+          hpWaterQuality: 100,
+          mpBioBalance: 90,
+          stock: [],
+          parametersHistory: [
+            { date: new Date().toISOString().split('T')[0], temp: 77, ph: 7.0, ammonia: 0, nitrite: 0, nitrate: 10 }
+          ],
+          lastWaterChange: new Date().toISOString().split('T')[0],
+          waterChangeScheduleDays: 7
+        };
+        const updated = [newTank, ...tanks];
+        setTanks(updated);
+        setSelectedTankId(newTank.id);
+        syncStateToUserDatabase(updated, chats);
+        setNewTankName('');
+        setShowAddTankModal(false);
+        if (window.confetti) window.confetti();
+      };
+
+      const handleLogParameters = (e) => {
+        e.preventDefault();
+        if (!currentTank) return;
+        playChime();
+        const paramEntry = {
+          date: new Date().toISOString().split('T')[0],
+          ph: Number(logPh),
+          temp: Number(logTemp),
+          ammonia: 0.0,
+          nitrate: 10,
+          notes: 'Routine water test'
+        };
+        const updatedTanks = tanks.map(t => {
+          if (t.id === currentTank.id) {
+            return { ...t, parametersHistory: [...(t.parametersHistory || []), paramEntry] };
+          }
+          return t;
+        });
+        setTanks(updatedTanks);
+        syncStateToUserDatabase(updatedTanks, chats);
+        setShowAddLogModal(false);
+      };
+
+      const renderMarkdown = (text) => {
+        try { return { __html: marked.parse(text || '') }; }
+        catch(e) { return { __html: text }; }
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col p-2 sm:p-4 max-w-7xl mx-auto space-y-4">
+          
+          {/* HEADER BAR */}
+          <header className="rpg-card p-4 flex flex-wrap items-center justify-between gap-4 bg-[#fbf7ee]">
+            
+            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setTab('chat')}>
+              <div className="w-12 h-12 rounded-2xl bg-[#76c893] border-3 border-[#2d251e] flex items-center justify-center text-2xl shadow-sm">
+                {currentUser ? currentUser.avatar : '🌿'}
+              </div>
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h1 className="text-xl font-bold font-heading text-[#1b4332]">AquaMind AI</h1>
+                  <span className="pixel-badge bg-[#f4a261] text-[#2d251e]">Lv. {currentUser?.level || 1}</span>
+                </div>
+                <p className="text-xs text-[#6c584c] font-semibold">
+                  {currentUser ? `Account: ${currentUser.displayName}` : 'Guest Aquarist Mode'}
+                </p>
+              </div>
+            </div>
+
+            {/* NAV TABS */}
+            <nav className="flex items-center space-x-2 bg-[#eddcb5] p-1.5 rounded-2xl border-2 border-[#2d251e]">
+              <button
+                onClick={() => { playChime(); setTab('chat'); }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-heading transition-all ${
+                  tab === 'chat' ? 'bg-[#76c893] text-[#2d251e] shadow-sm border-2 border-[#2d251e]' : 'text-[#6c584c] hover:text-[#2d251e]'
+                }`}
+              >
+                📜 QUEST ASSISTANT
+              </button>
+
+              <button
+                onClick={() => { playChime(); setTab('tanks'); }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-heading transition-all flex items-center space-x-1.5 ${
+                  tab === 'tanks' ? 'bg-[#76c893] text-[#2d251e] shadow-sm border-2 border-[#2d251e]' : 'text-[#6c584c] hover:text-[#2d251e]'
+                }`}
+              >
+                <span>🏰 MY REALMS</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#2d251e] text-[#fbf7ee] text-[10px] font-pixel">{tanks.length}</span>
+              </button>
+            </nav>
+
+            {/* USER LOGIN / ACCOUNT BUTTON */}
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setDarkMode(!darkMode)}
+                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label="Toggle dark mode"
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e] text-sm"
+              >
+                {darkMode ? '☀️' : '🌙'}
+              </button>
+
+              <button
+                onClick={() => setShowHelpModal(true)}
+                title="Help"
+                aria-label="Open help"
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e] text-sm font-bold"
+              >
+                ❓
+              </button>
+
+              {currentUser ? (
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs font-bold text-[#1b4332] bg-[#f5ecd7] border-2 border-[#2d251e] px-3 py-1.5 rounded-xl hidden sm:inline">
+                    👑 {currentUser.displayName}
+                  </span>
+                  <button
+                    onClick={() => setShowAuthModal(true)}
+                    className="btn-rpg-orange px-3 py-1.5 text-xs font-bold"
+                  >
+                    👤 Account
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => { setShowAuthModal(true); setAuthMode('login'); }}
+                  className="btn-rpg px-4 py-2 text-xs font-bold"
+                >
+                  🔐 Login / Sign Up
+                </button>
+              )}
+            </div>
+
+          </header>
+
+          {/* MAIN CONTENT AREA */}
+          <main className="flex-1">
+            
+            {tab === 'chat' ? (
+              /* --- QUEST CHAT SECTION --- */
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 h-[calc(100vh-170px)]">
+                
+                <div className="md:col-span-1 rpg-card p-4 flex flex-col space-y-4 overflow-y-auto">
+                  
+                  <div className="p-3 rounded-2xl bg-[#eddcb5] border-2 border-[#2d251e] space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="font-heading text-[#1b4332]">{currentUser?.displayName || 'Aquarist'}</span>
+                      <span className="text-[10px] font-pixel text-[#e76f51]">LVL {currentUser?.level || 1}</span>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[10px] font-bold text-[#6c584c] mb-0.5">
+                        <span>WATER HP</span>
+                        <span>{currentTank?.hpWaterQuality || 98} / 100</span>
+                      </div>
+                      <div className="w-full h-3 rounded-full bg-[#2d251e] p-0.5 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#76c893] transition-all"
+                          style={{ width: `${currentTank?.hpWaterQuality || 98}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[10px] font-bold text-[#6c584c] mb-0.5">
+                        <span>EXP</span>
+                        <span>{currentUser?.exp || 0} / 500</span>
+                      </div>
+                      <div className="w-full h-2.5 rounded-full bg-[#2d251e] p-0.5 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#f4a261] transition-all"
+                          style={{ width: `${Math.min(100, ((currentUser?.exp || 0) % 500) / 5)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={createNewChatSession}
+                    className="btn-rpg w-full py-2.5 px-3 text-xs font-bold shadow-md flex items-center justify-center space-x-1.5"
+                  >
+                    <span>📜 New Quest Query</span>
+                  </button>
+
+                  <div className="text-xs font-bold font-heading text-[#6c584c] uppercase tracking-wider px-1">
+                    Quest Log History
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+                    {chats.map(c => (
+                      <div
+                        key={c.id}
+                        onClick={() => { playChime(); setCurrentChatId(c.id); }}
+                        className={`p-2.5 rounded-xl cursor-pointer text-xs font-bold transition-all border-2 ${
+                          c.id === currentChatId
+                            ? 'bg-[#76c893] border-[#2d251e] shadow-sm text-[#2d251e]'
+                            : 'bg-[#f5ecd7] border-transparent hover:border-[#2d251e] text-[#6c584c]'
+                        }`}
+                      >
+                        {c.title}
+                      </div>
+                    ))}
+                  </div>
+
+                </div>
+
+                <div className="md:col-span-3 rpg-card flex flex-col overflow-hidden bg-[#fffef9]">
+                  
+                  <div className="p-3 border-b-3 border-[#2d251e] bg-[#f5ecd7] flex items-center justify-between">
+                    <div className="text-sm font-bold font-heading text-[#1b4332] flex items-center gap-2">
+                      <span>{currentChat?.title || 'Quest Assistant'}</span>
+                      {currentTank && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#76c893] border-2 border-[#2d251e] text-[#2d251e] font-bold">
+                          Context: {currentTank.name}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                    {currentChat?.messages?.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
+                      >
+                        {msg.attachments && msg.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mb-2">
+                            {msg.attachments.map((att, i) => (
+                              <div key={i} className="w-24 h-24 rounded-2xl border-3 border-[#2d251e] overflow-hidden bg-[#f5ecd7]">
+                                {att.type === 'image' ? (
+                                  <img src={att.previewUrl} alt={att.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <div className="w-full h-full flex flex-col items-center justify-center p-1 text-[10px] font-bold text-[#1b4332]">
+                                    🎬 {att.name}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div
+                          className={`p-4 rounded-2xl max-w-[85%] text-xs sm:text-sm border-3 border-[#2d251e] shadow-sm ${
+                            msg.sender === 'user'
+                              ? 'bg-[#a2d2ff] text-[#2d251e] rounded-tr-none font-semibold'
+                              : 'bg-[#fbf7ee] text-[#2d251e] rounded-tl-none prose-rpg'
+                          }`}
+                        >
+                          {msg.sender === 'ai' ? (
+                            <div dangerouslySetInnerHTML={renderMarkdown(msg.text)} />
+                          ) : (
+                            <p className="whitespace-pre-wrap">{msg.text}</p>
+                          )}
+                          <div className="mt-1 text-[10px] opacity-60 text-right font-mono">{msg.timestamp}</div>
+                        </div>
+                      </div>
+                    ))}
+
+                    {isLoading && (
+                      <div className="p-3 rounded-2xl bg-[#eddcb5] border-3 border-[#2d251e] text-[#2d251e] text-xs font-bold cozy-bounce">
+                        ✨ Wizard AI is scanning visual signatures & consulting species lore...
+                      </div>
+                    )}
+                    <div ref={chatEndRef} />
+                  </div>
+
+                  {attachments.length > 0 && (
+                    <div className="px-4 py-2 bg-[#f5ecd7] border-t-3 border-[#2d251e] flex flex-wrap gap-2">
+                      {attachments.map((att) => (
+                        <div key={att.id} className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-[#2d251e] bg-[#fbf7ee]">
+                          <img src={att.previewUrl} alt={att.name} className="w-full h-full object-cover" />
+                          <button
+                            onClick={() => setAttachments(prev => prev.filter(a => a.id !== att.id))}
+                            className="absolute top-0.5 right-0.5 bg-[#e76f51] text-white rounded-full w-4 h-4 text-[10px] font-bold flex items-center justify-center border border-[#2d251e]"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="p-3 bg-[#f5ecd7] border-t-3 border-[#2d251e]">
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSendMessage();
+                      }}
+                      className="flex items-center space-x-2"
+                    >
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        multiple
+                        accept="image/*,video/*"
+                        className="hidden"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="btn-rpg-orange px-3 py-2.5 text-xs font-bold flex items-center space-x-1 shrink-0"
+                        title="Upload Photos or Videos"
+                      >
+                        <span>📷 Attach Media</span>
+                      </button>
+
+                      <input
+                        type="text"
+                        value={inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        placeholder="Upload multiple photos/videos of species or ask care advice..."
+                        className="flex-1 rpg-input px-4 py-2.5 text-xs sm:text-sm focus:outline-none"
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={isLoading || (!inputText.trim() && attachments.length === 0)}
+                        className="btn-rpg px-5 py-2.5 text-xs font-bold disabled:opacity-50 shrink-0"
+                      >
+                        Cast Query ✨
+                      </button>
+                    </form>
+                  </div>
+
+                </div>
+
+              </div>
+            ) : (
+              /* --- REALMS MANAGER SECTION --- */
+              <div className="space-y-6">
+                
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold font-heading text-[#1b4332]">My Aquatic & Terrarium Realms</h2>
+                    <p className="text-xs text-[#6c584c] font-medium">Saved in database for account: {currentUser?.displayName || 'Guest'}</p>
+                  </div>
+
+                  <button
+                    onClick={() => { playChime(); setShowAddTankModal(true); }}
+                    className="btn-rpg px-4 py-2 text-xs font-bold shadow-md"
+                  >
+                    + Create New Realm
+                  </button>
+                </div>
+
+                {tanks.length === 0 ? (
+                  <div className="rpg-card p-8 text-center space-y-3">
+                    <div className="text-4xl">🏝️</div>
+                    <h3 className="text-lg font-bold text-[#1b4332]">No Realms Founded Yet</h3>
+                    <p className="text-xs text-[#6c584c]">Click "+ Create New Realm" to found your first tank or terrarium!</p>
+                    <button
+                      onClick={() => setShowAddTankModal(true)}
+                      className="btn-rpg px-4 py-2 text-xs font-bold"
+                    >
+                      + Create New Realm
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {tanks.map(t => {
+                      const isSel = t.id === currentTank?.id;
+                      return (
+                        <div
+                          key={t.id}
+                          onClick={() => { playChime(); setSelectedTankId(t.id); }}
+                          className={`p-4 ${isSel ? 'rpg-card bg-[#ffffff] ring-4 ring-[#76c893]' : 'rpg-card-interactive'}`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <span className="pixel-badge bg-[#a2d2ff] text-[#2d251e]">
+                              {t.type}
+                            </span>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteRealm(t.id);
+                              }}
+                              className="text-xs px-2 py-0.5 rounded-lg bg-[#e76f51] hover:bg-red-600 text-white font-bold border border-[#2d251e]"
+                              title="Delete this realm"
+                            >
+                              🗑️ Delete
+                            </button>
+                          </div>
+
+                          <h3 className="text-base font-bold font-heading text-[#1b4332] mt-2">{t.name}</h3>
+                          <p className="text-xs text-[#6c584c] mt-1 font-semibold">
+                            💧 {t.volumeGallons} Gallons • {t.stock?.length || 0} Items
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {currentTank && (
+                  <div className="space-y-6">
+                    
+                    <div className="rpg-card p-6 relative overflow-hidden bg-[#fbf7ee]">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                          <span className="px-3 py-1 rounded-full bg-[#76c893] border-2 border-[#2d251e] text-[#2d251e] text-xs font-bold">
+                            {currentTank.type}
+                          </span>
+                          <h1 className="text-2xl font-bold font-heading text-[#1b4332] mt-2">{currentTank.name}</h1>
+                          <p className="text-xs text-[#6c584c] font-medium">{currentTank.description}</p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={openAddStockModal}
+                            className="btn-rpg px-3.5 py-2 text-xs font-bold"
+                          >
+                            + Add Stock Item
+                          </button>
+
+                          <button
+                            onClick={() => { playChime(); setShowAddLogModal(true); }}
+                            className="btn-rpg-blue px-3.5 py-2 text-xs font-bold"
+                          >
+                            🧪 Log Water Test
+                          </button>
+
+                          <button
+                            onClick={() => handleDeleteRealm(currentTank.id)}
+                            className="btn-rpg-red px-3.5 py-2 text-xs font-bold"
+                          >
+                            🗑️ Delete Realm
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      
+                      <div className="rpg-card p-5 space-y-3">
+                        <div className="flex items-center justify-between border-b-2 border-[#2d251e] pb-2">
+                          <h3 className="text-base font-bold font-heading text-[#1b4332]">📦 Creature & Plant Inventory</h3>
+                          <div className="flex items-center space-x-2">
+                            <span className="pixel-badge bg-[#f4a261] text-[#2d251e]">{currentTank.stock?.length || 0} Items</span>
+                            <button
+                              onClick={openAddStockModal}
+                              className="btn-rpg px-2.5 py-1 text-[11px] font-bold"
+                            >
+                              + Add Item
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                          {(!currentTank.stock || currentTank.stock.length === 0) ? (
+                            <div className="text-xs text-[#6c584c] p-6 text-center bg-[#f5ecd7] rounded-2xl border-2 border-dashed border-[#2d251e]">
+                              No creatures or plants logged in this realm inventory yet.<br />
+                              <button onClick={openAddStockModal} className="btn-rpg px-3 py-1.5 text-xs mt-2">
+                                + Add First Item
+                              </button>
+                            </div>
+                          ) : (
+                            currentTank.stock.map(s => (
+                              <div
+                                key={s.id}
+                                className="p-3 rounded-2xl bg-[#f5ecd7] border-2 border-[#2d251e] flex items-center justify-between text-xs hover:border-[#76c893] transition-all"
+                              >
+                                <div className="flex items-center space-x-3">
+                                  <span className="text-2xl">{s.icon || '🐟'}</span>
+                                  <div>
+                                    <div className="flex items-center space-x-2">
+                                      <span className="font-bold text-[#1b4332] text-sm">{s.quantity}x {s.name}</span>
+                                      <span className="text-[10px] px-2 py-0.2 rounded-full bg-[#76c893] text-[#2d251e] font-bold border border-[#2d251e]">
+                                        {s.category || 'Fish'}
+                                      </span>
+                                    </div>
+                                    {s.notes && <div className="text-[11px] text-[#6c584c] mt-0.5">{s.notes}</div>}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center space-x-1.5">
+                                  <button
+                                    onClick={() => openEditStockModal(s)}
+                                    className="px-2.5 py-1 rounded-xl bg-[#a2d2ff] hover:bg-[#bde0fe] text-[#2d251e] font-bold border-2 border-[#2d251e] text-[11px]"
+                                  >
+                                    ✏️ Edit
+                                  </button>
+
+                                  <button
+                                    onClick={() => handleDeleteStockItem(s.id)}
+                                    className="px-2 py-1 rounded-xl bg-[#e76f51] hover:bg-red-500 text-white font-bold border-2 border-[#2d251e] text-[11px]"
+                                  >
+                                    🗑️
+                                  </button>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rpg-card p-5 space-y-4">
+                        <h3 className="text-base font-bold font-heading text-[#1b4332] border-b-2 border-[#2d251e] pb-2">🧪 Water Chemistry Stats</h3>
+                        
+                        <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                          <div className="p-2 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                            <div className="text-[10px] font-bold text-[#6c584c]">pH</div>
+                            <div className="font-bold font-heading text-[#1b4332] text-base">
+                              {currentTank.parametersHistory?.[currentTank.parametersHistory.length - 1]?.ph || 7.0}
+                            </div>
+                          </div>
+
+                          <div className="p-2 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                            <div className="text-[10px] font-bold text-[#6c584c]">Temp</div>
+                            <div className="font-bold font-heading text-[#e76f51] text-base">
+                              {currentTank.parametersHistory?.[currentTank.parametersHistory.length - 1]?.temp || 77}°F
+                            </div>
+                          </div>
+
+                          <div className="p-2 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                            <div className="text-[10px] font-bold text-[#6c584c]">Ammonia</div>
+                            <div className="font-bold font-heading text-[#2d6a4f] text-base">0.0</div>
+                          </div>
+
+                          <div className="p-2 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                            <div className="text-[10px] font-bold text-[#6c584c]">Nitrate</div>
+                            <div className="font-bold font-heading text-[#b5838d] text-base">10</div>
+                          </div>
+                        </div>
+
+                        <ParameterChart history={currentTank.parametersHistory} />
+                      </div>
+
+                    </div>
+
+                  </div>
+                )}
+
+              </div>
+            )}
+
+          </main>
+
+          {/* USER AUTH MODAL */}
+          {showAuthModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2d251e]/60 backdrop-blur-sm">
+              <div className="w-full max-w-md rpg-card p-6 rounded-3xl space-y-4 relative bg-[#fffef9]">
+                <button onClick={() => setShowAuthModal(false)} className="absolute top-4 right-4 text-xl font-bold text-[#2d251e]">×</button>
+
+                <div className="flex items-center justify-between border-b-2 border-[#2d251e] pb-2">
+                  <h3 className="text-lg font-bold font-heading text-[#1b4332]">
+                    {currentUser ? `👤 Account: ${currentUser.displayName}` : (authMode === 'login' ? '🔐 Sign In to Realm' : '📜 Create Keeper Account')}
+                  </h3>
+                </div>
+
+                {currentUser ? (
+                  <div className="space-y-4 text-xs">
+                    <div className="p-4 rounded-2xl bg-[#f5ecd7] border-2 border-[#2d251e] space-y-2">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-4xl">{currentUser.avatar}</span>
+                        <div>
+                          <div className="font-bold text-sm text-[#1b4332]">{currentUser.displayName}</div>
+                          <div className="text-[11px] text-[#6c584c]">Username: @{currentUser.username}</div>
+                        </div>
+                      </div>
+                      <div className="flex justify-between text-xs font-bold pt-2 border-t border-[#2d251e]/20">
+                        <span>Level: {currentUser.level}</span>
+                        <span>EXP: {currentUser.exp} XP</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleLogout}
+                      className="w-full btn-rpg-red py-3 text-xs font-bold"
+                    >
+                      🚪 Log Out
+                    </button>
+                  </div>
+                ) : (
+                  <div>
+                    {/* AUTH TAB TOGGLE */}
+                    <div className="flex items-center space-x-2 mb-3 bg-[#f5ecd7] p-1 rounded-xl border-2 border-[#2d251e]">
+                      <button
+                        onClick={() => { setAuthMode('login'); setAuthError(''); }}
+                        className={`flex-1 py-1.5 rounded-lg text-xs font-bold font-heading ${
+                          authMode === 'login' ? 'bg-[#76c893] text-[#2d251e]' : 'text-[#6c584c]'
+                        }`}
+                      >
+                        Sign In
+                      </button>
+                      <button
+                        onClick={() => { setAuthMode('register'); setAuthError(''); }}
+                        className={`flex-1 py-1.5 rounded-lg text-xs font-bold font-heading ${
+                          authMode === 'register' ? 'bg-[#76c893] text-[#2d251e]' : 'text-[#6c584c]'
+                        }`}
+                      >
+                        Register
+                      </button>
+                    </div>
+
+                    {authError && (
+                      <div className="p-2 rounded-xl bg-[#e76f51]/20 border-2 border-[#e76f51] text-[#e76f51] text-xs font-bold mb-3 text-center">
+                        ⚠️ {authError}
+                      </div>
+                    )}
+
+                    <form onSubmit={handleAuthSubmit} className="space-y-3 text-xs">
+                      <div>
+                        <label className="block text-[#6c584c] font-bold mb-1">Username *</label>
+                        <input
+                          type="text"
+                          required
+                          value={authUsername}
+                          onChange={(e) => setAuthUsername(e.target.value)}
+                          placeholder="e.g. keeper, alex"
+                          className="w-full rpg-input p-2.5"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[#6c584c] font-bold mb-1">Password *</label>
+                        <input
+                          type="password"
+                          required
+                          value={authPassword}
+                          onChange={(e) => setAuthPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full rpg-input p-2.5"
+                        />
+                      </div>
+
+                      {authMode === 'register' && (
+                        <>
+                          <div>
+                            <label className="block text-[#6c584c] font-bold mb-1">Display Name</label>
+                            <input
+                              type="text"
+                              value={authDisplayName}
+                              onChange={(e) => setAuthDisplayName(e.target.value)}
+                              placeholder="e.g. Alex the Aquascaper"
+                              className="w-full rpg-input p-2.5"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[#6c584c] font-bold mb-1">Choose Avatar</label>
+                            <div className="flex space-x-2 text-2xl">
+                              {['🌿', '🌊', '🐡', '👑', '🧙‍♂️'].map(av => (
+                                <span
+                                  key={av}
+                                  onClick={() => setAuthAvatar(av)}
+                                  className={`p-2 rounded-xl border-2 cursor-pointer ${
+                                    authAvatar === av ? 'bg-[#76c893] border-[#2d251e]' : 'bg-[#f5ecd7] border-transparent'
+                                  }`}
+                                >
+                                  {av}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      <button type="submit" className="w-full btn-rpg py-3 text-xs font-bold mt-2">
+                        {authMode === 'login' ? '🔐 Sign In' : '📜 Create Account'}
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* REALM MODAL */}
+          {showAddTankModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2d251e]/60 backdrop-blur-sm">
+              <div className="w-full max-w-md rpg-card p-6 rounded-3xl space-y-4 relative bg-[#fffef9]">
+                <button onClick={() => setShowAddTankModal(false)} className="absolute top-4 right-4 text-xl font-bold text-[#2d251e]">×</button>
+                <h3 className="text-lg font-bold font-heading text-[#1b4332]">🏰 Create New Realm</h3>
+                <form onSubmit={handleAddTank} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block text-[#6c584c] font-bold mb-1">Realm Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={newTankName}
+                      onChange={(e) => setNewTankName(e.target.value)}
+                      placeholder="e.g. Whispering Glen Aquascape"
+                      className="w-full rpg-input p-2.5"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#6c584c] font-bold mb-1">Ecosystem</label>
+                      <select
+                        value={newTankType}
+                        onChange={(e) => setNewTankType(e.target.value)}
+                        className="w-full bg-[#f5ecd7] border-2 border-[#2d251e] text-[#2d251e] p-2 rounded-xl font-bold"
+                      >
+                        <option value="Freshwater Aquascape">Freshwater Aquascape</option>
+                        <option value="Saltwater Reef">Saltwater Reef</option>
+                        <option value="Bioactive Terrarium">Bioactive Terrarium</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[#6c584c] font-bold mb-1">Volume (Gallons)</label>
+                      <input
+                        type="number"
+                        value={newTankVol}
+                        onChange={(e) => setNewTankVol(e.target.value)}
+                        className="w-full rpg-input p-2.5"
+                      />
+                    </div>
+                  </div>
+
+                  <button type="submit" className="w-full btn-rpg py-3 text-xs font-bold mt-2">Save New Realm ✨</button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* STOCK MODAL */}
+          {showStockModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2d251e]/60 backdrop-blur-sm">
+              <div className="w-full max-w-md rpg-card p-6 rounded-3xl space-y-4 relative bg-[#fffef9]">
+                <button onClick={() => { setShowStockModal(false); setStockToEdit(null); }} className="absolute top-4 right-4 text-xl font-bold text-[#2d251e]">×</button>
+                <h3 className="text-lg font-bold font-heading text-[#1b4332]">
+                  {stockToEdit ? '✏️ Edit Creature / Plant Item' : '📦 Add New Item to Inventory'}
+                </h3>
+                <form onSubmit={handleSaveStockModal} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block text-[#6c584c] font-bold mb-1">Species / Item Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={stockName}
+                      onChange={(e) => setStockName(e.target.value)}
+                      placeholder="e.g. Neon Tetra, Anubias Nana, Cherry Shrimp"
+                      className="w-full rpg-input p-2.5"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#6c584c] font-bold mb-1">Quantity / Count *</label>
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        value={stockQty}
+                        onChange={(e) => setStockQty(e.target.value)}
+                        className="w-full rpg-input p-2.5"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[#6c584c] font-bold mb-1">Category</label>
+                      <select
+                        value={stockCat}
+                        onChange={(e) => setStockCat(e.target.value)}
+                        className="w-full bg-[#f5ecd7] border-2 border-[#2d251e] text-[#2d251e] p-2 rounded-xl font-bold"
+                      >
+                        <option value="Fish">Fish 🐟</option>
+                        <option value="Invertebrate">Invertebrate 🦐</option>
+                        <option value="Plant">Plant 🌿</option>
+                        <option value="Coral">Coral 🪸</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[#6c584c] font-bold mb-1">Notes / Observations</label>
+                    <textarea
+                      rows="2"
+                      value={stockNotes}
+                      onChange={(e) => setStockNotes(e.target.value)}
+                      placeholder="e.g. Active schooling, introduced on 2026-08-08..."
+                      className="w-full rpg-input p-2.5"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-end space-x-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => { setShowStockModal(false); setStockToEdit(null); }}
+                      className="px-4 py-2.5 rounded-xl bg-[#f5ecd7] hover:bg-[#eddcb5] text-[#2d251e] font-bold border-2 border-[#2d251e]"
+                    >
+                      Cancel
+                    </button>
+
+                    <button type="submit" className="btn-rpg px-5 py-2.5 text-xs font-bold">
+                      {stockToEdit ? 'Save Changes ✨' : 'Add Item ✨'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* PARAMETER LOG MODAL */}
+          {showAddLogModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2d251e]/60 backdrop-blur-sm">
+              <div className="w-full max-w-sm rpg-card p-6 rounded-3xl space-y-4 relative bg-[#fffef9]">
+                <button onClick={() => setShowAddLogModal(false)} className="absolute top-4 right-4 text-xl font-bold text-[#2d251e]">×</button>
+                <h3 className="text-lg font-bold font-heading text-[#1b4332]">🧪 Log Water Chemistry</h3>
+                <form onSubmit={handleLogParameters} className="space-y-3 text-xs">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[#6c584c] font-bold mb-1">pH Level</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={logPh}
+                        onChange={(e) => setLogPh(e.target.value)}
+                        className="w-full rpg-input p-2.5"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#6c584c] font-bold mb-1">Temp (°F)</label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={logTemp}
+                        onChange={(e) => setLogTemp(e.target.value)}
+                        className="w-full rpg-input p-2.5"
+                      />
+                    </div>
+                  </div>
+
+                  <button type="submit" className="w-full btn-rpg-blue py-3 text-xs font-bold mt-2">Save Parameters 🧪</button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* FIRST-TIME TUTORIAL */}
+          {showTutorial && (
+            <div className="tutorial-backdrop">
+              <div className="w-full max-w-sm rpg-card p-6 rounded-3xl space-y-4 relative bg-[#fffef9]">
+                <button
+                  onClick={closeTutorial}
+                  className="absolute top-4 right-4 text-xl font-bold text-[#2d251e]"
+                  aria-label="Skip tutorial"
+                >
+                  ×
+                </button>
+
+                <div className="text-4xl">{TUTORIAL_STEPS[tutorialStep].emoji}</div>
+                <h3 className="text-lg font-bold font-heading text-[#1b4332]">
+                  {TUTORIAL_STEPS[tutorialStep].title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#2d251e]">
+                  {TUTORIAL_STEPS[tutorialStep].body}
+                </p>
+
+                <div className="flex items-center justify-center space-x-1.5 pt-1">
+                  {TUTORIAL_STEPS.map((_, i) => (
+                    <span key={i} className={`tutorial-dot ${i === tutorialStep ? 'active' : ''}`} />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    onClick={closeTutorial}
+                    className="text-[11px] font-bold text-[#6c584c] underline"
+                  >
+                    Skip tutorial
+                  </button>
+
+                  <div className="flex items-center space-x-2">
+                    {tutorialStep > 0 && (
+                      <button
+                        onClick={() => setTutorialStep(s => s - 1)}
+                        className="px-3 py-2 rounded-xl bg-[#f5ecd7] text-[#2d251e] font-bold border-2 border-[#2d251e] text-xs"
+                      >
+                        Back
+                      </button>
+                    )}
+                    {tutorialStep < TUTORIAL_STEPS.length - 1 ? (
+                      <button
+                        onClick={() => setTutorialStep(s => s + 1)}
+                        className="btn-rpg px-4 py-2 text-xs font-bold"
+                      >
+                        Next
+                      </button>
+                    ) : (
+                      <button
+                        onClick={closeTutorial}
+                        className="btn-rpg px-4 py-2 text-xs font-bold"
+                      >
+                        Let's go! ✨
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* HELP MODAL */}
+          {showHelpModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2d251e]/60 backdrop-blur-sm">
+              <div className="w-full max-w-sm rpg-card p-6 rounded-3xl space-y-4 relative bg-[#fffef9]">
+                <button
+                  onClick={() => setShowHelpModal(false)}
+                  className="absolute top-4 right-4 text-xl font-bold text-[#2d251e]"
+                  aria-label="Close help"
+                >
+                  ×
+                </button>
+
+                <h3 className="text-lg font-bold font-heading text-[#1b4332]">❓ Help & Tips</h3>
+
+                <button
+                  onClick={startTutorial}
+                  className="w-full btn-rpg py-2.5 text-xs font-bold"
+                >
+                  ▶️ Replay Tutorial
+                </button>
+
+                <div className="space-y-2.5 text-xs text-[#2d251e]">
+                  <div className="p-2.5 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                    <span className="font-bold">📜 Quest Assistant</span> — chat with the AI about your tank, water chemistry, or livestock.
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                    <span className="font-bold">🏰 My Realms</span> — each Realm is a tank or terrarium. Add creatures and plants to its inventory.
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                    <span className="font-bold">🧪 Water Log</span> — track pH, temperature, ammonia, and nitrate over time from inside a Realm.
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                    <span className="font-bold">🔐 Sign In</span> — required to chat with the Quest Assistant and to save your Realms across visits.
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f5ecd7] border-2 border-[#2d251e]">
+                    <span className="font-bold">🌙 Dark Mode</span> — toggle it from the button next to Help in the header.
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
